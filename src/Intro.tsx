@@ -1,6 +1,11 @@
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 
 export default function Intro({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 3200)
+    return () => clearTimeout(t)
+  }, [onDone])
   return (
     <motion.div
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden cursor-pointer"

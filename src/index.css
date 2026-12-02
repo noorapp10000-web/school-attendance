@@ -10,8 +10,17 @@
   --font-cairo: "Cairo", sans-serif;
 }
 
-html { font-family: var(--font-cairo); }
-body { background: var(--color-mist); }
+html { font-family: var(--font-cairo); scroll-behavior: smooth; }
+body { background: var(--color-mist); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* thin scrollbars inside tables */
+* { scrollbar-width: thin; scrollbar-color: #16305e44 transparent; }
+*::-webkit-scrollbar { height: 6px; width: 6px; }
+*::-webkit-scrollbar-thumb { background: #16305e33; border-radius: 99px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow, .mark-review, .gold-text { animation: none !important; }
+}
 
 ::selection { background: #d4af3755; }
 

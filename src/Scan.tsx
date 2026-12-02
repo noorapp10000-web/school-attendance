@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Camera, ImageUp, FileText, Lightbulb, Smartphone, ScrollText, BadgeCheck } from 'lucide-react'
 import { CLASSES, getDB, saveDB, dateStr, PERIODS, nextMark, type Mark } from './data'
 import { MarkButton } from './MarkButton'
 import { readSheet } from './ocr'
 
 const GUIDES = [
-  { ic: '📄', t: 'حط الورقة كلها جوه إطار الـA4' },
-  { ic: '💡', t: 'الإضاءة تكون كويسة ومن غير ظل على الورقة' },
-  { ic: '📱', t: 'امسك الموبايل مستوي فوق الورقة مش مايل' },
-  { ic: '🧾', t: 'الورقة تكون مفردة ومش مجعدة' },
+  { Icon: FileText, t: 'حط الورقة كلها جوه إطار الـA4' },
+  { Icon: Lightbulb, t: 'الإضاءة تكون كويسة ومن غير ظل على الورقة' },
+  { Icon: Smartphone, t: 'امسك الموبايل مستوي فوق الورقة مش مايل' },
+  { Icon: ScrollText, t: 'الورقة تكون مفردة ومش مجعدة' },
 ]
 
 export default function Scan() {
@@ -19,7 +20,7 @@ export default function Scan() {
   const [status, setStatus] = useState('')
   const [prog, setProg] = useState(0)
   const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<{ rows: Mark[][]; confident: boolean[][]; warning?: string } | null>(null)
+  const [result, setResult] = useState<{ rows: Mark[][]; confident: boolean[][]; crops: string[][]; warning?: string } | null>(null)
   const [cid, setCid] = useState(CLASSES[0].id)
   const [toast, setToast] = useState('')
 
@@ -102,9 +103,9 @@ export default function Scan() {
           <span className="w-1.5 h-5 rounded bg-gold inline-block" /> تصوير كشف الغياب
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
-          {GUIDES.map(g => (
-            <div key={g.ic} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[12px] font-bold text-navy flex items-center gap-2">
-              <span className="text-xl">{g.ic}</span>{g.t}
+          {GUIDES.map(({ Icon, t }) => (
+            <div key={t} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[12px] font-bold text-navy flex items-center gap-2">
+              <Icon className="w-5 h-5 shrink-0 text-gold-deep" />{t}
             </div>
           ))}
         </div>
@@ -118,9 +119,9 @@ export default function Scan() {
           </div>
         </div>
         <div className="flex justify-center gap-3 mt-4">
-          <button onClick={capture} disabled={busy} className="font-black text-sm bg-gold text-navy-deep rounded-xl px-6 py-3 active:scale-95 transition shadow-sm disabled:opacity-50">📸 تصوير</button>
-          <label className={`font-black text-sm bg-slate-100 text-navy rounded-xl px-6 py-3 cursor-pointer active:scale-95 transition ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
-            🖼️ رفع صورة
+          <button onClick={capture} disabled={busy} className="flex items-center gap-2 font-black text-sm bg-gold text-navy-deep rounded-xl px-6 py-3 active:scale-95 transition shadow-sm disabled:opacity-50"><Camera className="w-4 h-4" /> تصوير</button>
+          <label className={`flex items-center gap-2 font-black text-sm bg-slate-100 text-navy rounded-xl px-6 py-3 cursor-pointer active:scale-95 transition ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
+            <ImageUp className="w-4 h-4" /> رفع صورة
             <input type="file" accept="image/*" className="hidden" onChange={ev => ev.target.files?.[0] && onUpload(ev.target.files[0])} />
           </label>
         </div>
@@ -146,29 +147,33 @@ export default function Scan() {
               {lowCount > 0
                 ? ` في ${lowCount} خانة مش متأكد منها (عليها لمعة برتقالية) — دوس على أي خانة تغيّرها قبل الحفظ.`
                 : ' كل الخانات اتقرت بثقة. راجع سريعًا واحفظ.'}
+              {lowCount > 0 && ' تحت كل خانة متعلمة في صورة الخانة نفسها من الكشف عشان تقارن بعينك.'}
             </div>
             <div className="flex flex-wrap gap-2.5 items-center mb-3">
               <select value={cid} onChange={ev => setCid(ev.target.value)} className="font-bold text-sm border-2 border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-navy bg-white">
                 {CLASSES.map(c => <option key={c.id} value={c.id}>{c.name} ({db.classes[c.id].length} طالب)</option>)}
               </select>
-              <button onClick={saveReview} className="font-black text-sm bg-emerald-600 text-white rounded-xl px-5 py-2.5 active:scale-95 transition shadow-sm">اعتماد وحفظ</button>
+              <button onClick={saveReview} className="flex items-center gap-1.5 font-black text-sm bg-emerald-600 text-white rounded-xl px-5 py-2.5 active:scale-95 transition shadow-sm"><BadgeCheck className="w-4 h-4" /> اعتماد وحفظ</button>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-slate-100 max-h-[55vh] overflow-y-auto">
-              <table className="w-full min-w-[620px] text-sm">
-                <thead className="sticky top-0 z-10">
-                  <tr className="bg-navy text-white text-[11px]">
-                    <th className="py-2 px-1 w-8 font-bold">م</th>
-                    <th className="py-2 px-3 text-right font-bold">اسم الطالب</th>
-                    {PERIODS.map(p => <th key={p} className="py-2 px-1 font-bold">{p}</th>)}
+            <div className="overflow-auto rounded-xl border border-slate-100 max-h-[55vh] overscroll-contain" dir="rtl">
+              <table className="border-separate border-spacing-0 text-sm">
+                <thead>
+                  <tr>
+                    <th className="sticky top-0 right-0 z-20 bg-navy text-white text-[11px] font-bold py-2 px-3 text-right min-w-[150px]">اسم الطالب</th>
+                    {PERIODS.map(p => <th key={p} className="sticky top-0 z-10 bg-navy text-white text-[11px] font-bold py-2 px-1 min-w-[44px]">{p}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {shown.map((row, i) => (
-                    <tr key={i} className="border-t border-slate-100">
-                      <td className="text-center text-[10px] text-slate-400">{i + 1}</td>
-                      <td className="py-1.5 px-3 font-bold whitespace-nowrap text-[13px]">{names[i]}</td>
+                    <tr key={i}>
+                      <td className="sticky right-0 z-10 bg-white shadow-[-4px_0_8px_-4px_rgba(22,48,94,.15)] py-1 px-3 font-bold whitespace-nowrap text-[12px] border-t border-slate-100">
+                        <span className="text-[9px] text-slate-300 font-bold ml-1">{i + 1}</span> {names[i]}
+                      </td>
                       {row.map((m, p) => (
-                        <td key={p} className="text-center py-1">
+                        <td key={p} className="text-center py-1 border-t border-slate-100">
+                          {!result.confident[i][p] && result.crops[i]?.[p] && (
+                            <img src={result.crops[i][p]} alt="صورة الخانة من الكشف" className="w-12 h-7 object-cover rounded border border-amber-300 mx-auto mb-1" />
+                          )}
                           <MarkButton small mark={m} review={!result.confident[i][p]} onClick={() => setCell(i, p)} />
                         </td>
                       ))}
@@ -182,7 +187,7 @@ export default function Scan() {
       </AnimatePresence>
 
       {toast && (
-        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="fixed bottom-20 md:bottom-6 right-1/2 translate-x-1/2 bg-navy-deep text-white font-black text-sm px-6 py-3 rounded-2xl shadow-xl z-50">
+        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="fixed bottom-24 md:bottom-6 right-1/2 translate-x-1/2 bg-navy-deep text-white font-black text-sm px-6 py-3 rounded-2xl shadow-xl z-50">
           {toast}
         </motion.div>
       )}

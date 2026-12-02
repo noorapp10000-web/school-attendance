@@ -9,6 +9,7 @@ const cv = () => (window as any).cv
 export interface ScanResult {
   rows: Mark[][]
   confident: boolean[][]
+  crops: string[][] // صورة كل خانة من الكشف نفسه للمراجعة البصرية
   warning?: string
 }
 
@@ -184,9 +185,14 @@ export async function readSheet(source: HTMLCanvasElement | HTMLImageElement, on
   for (let i = 1; i < rowLines.length - 1 && rowBounds.length < nStudents; i++) rowBounds.push([rowLines[i], rowLines[i + 1]])
 
   onProgress(0.7, `بيقرا ${rowBounds.length} طالب × 7 حصص...`)
-  const rows: Mark[][] = [], confident: boolean[][] = []
+  // صورة الكشف بعد التعديل عشان نقتطع منها صورة كل خانة للمراجعة
+  const rectCanvas = document.createElement('canvas')
+  c.imshow(rectCanvas, rect)
+  const cropCanvas = document.createElement('canvas')
+  const cropCtx = cropCanvas.getContext('2d')!
+  const rows: Mark[][] = [], confident: boolean[][] = [], crops: string[][] = []
   for (let r = 0; r < rowBounds.length; r++) {
-    const rowRes: Mark[] = [], rowConf: boolean[] = []
+    const rowRes: Mark[] = [], rowConf: boolean[] = [], rowCrops: string[] = []
     for (let p = 0; p < 7; p++) {
       const [y0, y1] = rowBounds[r]
       const [x0, x1] = colBounds[p]
@@ -197,11 +203,15 @@ export async function readSheet(source: HTMLCanvasElement | HTMLImageElement, on
       const res = classifyCell(cell)
       rowRes.push(res.mark); rowConf.push(res.confident)
       cell.delete()
+      const cy0 = Math.max(0, y0 - 1), cy1 = Math.min(H, y1 + 1), cx0 = Math.max(0, x0 + 1), cx1 = Math.min(W, x1 - 1)
+      cropCanvas.width = cx1 - cx0; cropCanvas.height = cy1 - cy0
+      cropCtx.drawImage(rectCanvas, cx0, cy0, cx1 - cx0, cy1 - cy0, 0, 0, cx1 - cx0, cy1 - cy0)
+      rowCrops.push(cropCanvas.toDataURL('image/jpeg', 0.72))
     }
-    rows.push(rowRes); confident.push(rowConf)
+    rows.push(rowRes); confident.push(rowConf); crops.push(rowCrops)
   }
-  while (rows.length && rows[rows.length - 1].every(m => m === 'x')) { rows.pop(); confident.pop() }
+  while (rows.length && rows[rows.length - 1].every(m => m === 'x')) { rows.pop(); confident.pop(); crops.pop() }
   rect.delete(); rgray.delete(); rbw.delete()
   onProgress(1, 'خلص القراءة')
-  return { rows, confident, warning }
+  return { rows, confident, crops, warning }
 }
