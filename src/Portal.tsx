@@ -246,9 +246,12 @@ export default function Portal() {
       {/* student / parent */}
       {entry === 'student' && !session && (
         <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4">
-          <h2 className="font-black text-navy mb-1 flex items-center gap-2">
-            <span className="w-1.5 h-5 rounded bg-gold inline-block" /> الطالب / ولي الأمر
-          </h2>
+          <div className="flex items-center mb-1">
+            <h2 className="font-black text-navy flex items-center gap-2 flex-1">
+              <span className="w-1.5 h-5 rounded bg-gold inline-block" /> الطالب / ولي الأمر
+            </h2>
+            <button onClick={() => setEntry('choose')} className="text-[11px] font-black text-slate-400 bg-slate-100 rounded-lg px-2.5 py-1.5">تغيير نوع الدخول</button>
+          </div>
           <p className="text-[12px] font-bold text-slate-400 mb-3">اكتب كود الطالب عشان تشوف حضوره وغيابه هو بس.</p>
           <div className="flex gap-2">
             <input value={code} onChange={e => setCode(e.target.value)} onKeyDown={e => e.key === 'Enter' && doCode()}
@@ -265,9 +268,12 @@ export default function Portal() {
       {/* staff */}
       {(entry === 'staff' || session) && (
         <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.08 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4">
-          <h2 className="font-black text-navy mb-3 flex items-center gap-2">
-            <span className="w-1.5 h-5 rounded bg-gold inline-block" /> دخول المشرفين
-          </h2>
+          <div className="flex items-center mb-3">
+            <h2 className="font-black text-navy flex items-center gap-2 flex-1">
+              <span className="w-1.5 h-5 rounded bg-gold inline-block" /> دخول المشرفين
+            </h2>
+            {!session && <button onClick={() => setEntry('choose')} className="text-[11px] font-black text-slate-400 bg-slate-100 rounded-lg px-2.5 py-1.5">تغيير نوع الدخول</button>}
+          </div>
           {!session ? (
             <div className="space-y-2.5">
               <input value={email} onChange={e => setEmail(e.target.value)} placeholder="البريد الإلكتروني" type="email" dir="ltr"
