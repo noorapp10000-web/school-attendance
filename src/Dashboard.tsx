@@ -7,13 +7,15 @@ import { adminHome, SessionExpired } from './supabase'
 const card = 'bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100'
 
 function Stat({ label, value, color, delay, Icon }: { label: string; value: number; color: string; delay: number; Icon: typeof Users }) {
+  const dark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  const c = dark && color === '#16305e' ? '#9db8e8' : color
   return (
     <motion.div
       initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay, type: 'spring', stiffness: 160, damping: 16 }}
-      className={`${card} p-3.5 text-center border-b-4`} style={{ borderBottomColor: color }}
+      className={`${card} p-3.5 text-center border-b-4`} style={{ borderBottomColor: c }}
     >
-      <Icon className="w-5 h-5 mx-auto mb-1 opacity-60" style={{ color }} />
-      <div className="text-[26px] leading-8 font-black" style={{ color }}>{value}</div>
+      <Icon className="w-5 h-5 mx-auto mb-1 opacity-60" style={{ color: c }} />
+      <div className="text-[26px] leading-8 font-black" style={{ color: c }}>{value}</div>
       <div className="text-[11px] font-bold text-slate-500 mt-0.5">{label}</div>
     </motion.div>
   )
