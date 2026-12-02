@@ -50,12 +50,31 @@ export default function App() {
 
   const isAdmin = session?.user_type === 'admin'
 
+  // شاشة البداية أثناء مراجعة الجلسة — من غير أي قوائم
+  if (session === undefined) {
+    return (
+      <div className="min-h-[100dvh] hero-navy relative overflow-hidden flex flex-col items-center justify-center gap-4">
+        <div className="absolute inset-0 arabesque opacity-70 pointer-events-none" />
+        <img src="/school-attendance/logo.png" alt="شعار المدرسة" className="relative w-24 h-24 object-contain animate-float-slow drop-shadow-[0_10px_30px_rgba(0,0,0,.5)]" />
+        <div className="relative flex items-center gap-2 text-blue-200/70">
+          <RefreshCw className="w-4 h-4 animate-spin" /> <span className="text-sm font-bold">بنفتح البوابة...</span>
+        </div>
+      </div>
+    )
+  }
+
+  // أول شاشة لما الموقع يتفتح: تسجيل الدخول بالشعار — من غير تابات ولا هيدر
+  if (session === null) {
+    return <Login onLoggedIn={s => { setExpiredNote(''); setSessionSt(s) }} initialNote={expiredNote} />
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <AnimatePresence>{showIntro && <Intro onDone={closeIntro} />}</AnimatePresence>
 
       <header className="sticky top-0 z-40 shadow-lg" style={{ background: 'linear-gradient(135deg,#16305e 0%,#0f2247 100%)' }}>
-        <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-2.5">
+        <div className="absolute inset-0 arabesque opacity-40 pointer-events-none" />
+        <div className="relative max-w-5xl mx-auto flex items-center gap-3 px-4 py-2.5">
           <img src="/school-attendance/logo.png" alt="شعار المدرسة" className="w-11 h-11 object-contain drop-shadow" />
           <div className="flex-1">
             <h1 className="text-white font-black text-base md:text-lg leading-tight">بوابة الحضور والغياب</h1>
@@ -68,7 +87,7 @@ export default function App() {
           )}
         </div>
         {isAdmin && (
-          <nav className="hidden md:block border-t border-white/10" aria-label="التنقل الرئيسي">
+          <nav className="relative hidden md:block border-t border-white/10" aria-label="التنقل الرئيسي">
             <div className="max-w-5xl mx-auto flex">
               {TABS.map(({ id, label, Icon }) => (
                 <button key={id} onClick={() => setPage(id)} aria-current={page === id ? 'page' : undefined}
@@ -85,24 +104,11 @@ export default function App() {
       </header>
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-3 md:px-4 py-4 pb-36 md:pb-8">
-        {session === undefined && (
-          <div className="flex items-center justify-center gap-2 py-24 text-slate-400">
-            <RefreshCw className="w-5 h-5 animate-spin" /> <span className="text-sm font-bold">بيراجع الجلسة...</span>
-          </div>
-        )}
-        {session === null && (
-          <div className="space-y-3">
-            {expiredNote && (
-              <div className="max-w-md mx-auto bg-amber-50 border border-amber-200 text-amber-800 text-[13px] font-bold rounded-xl p-3">{expiredNote}</div>
-            )}
-            <Login onLoggedIn={s => { setExpiredNote(''); setSessionSt(s) }} />
-          </div>
-        )}
-        {session?.user_type === 'student' && <StudentPage session={session} onLogout={doLogout} />}
+        {session.user_type === 'student' && <StudentPage session={session} onLogout={doLogout} />}
         {isAdmin && (
           <AnimatePresence mode="wait">
             <motion.div key={page} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
-              {page === 'dashboard' && <Dashboard onExpired={onExpired} />}
+              {page === 'dashboard' && <Dashboard onExpired={onExpired} session={session} />}
               {page === 'classes' && <Classes onExpired={onExpired} />}
               {page === 'scan' && <Scan onExpired={onExpired} />}
               {page === 'reports' && <Reports onExpired={onExpired} />}
@@ -112,11 +118,12 @@ export default function App() {
         )}
       </main>
 
-      <footer className="text-center pt-8 px-4" style={{ background: 'linear-gradient(160deg,#0f2247,#0a1834)', paddingBottom: 'max(2.5rem, calc(env(safe-area-inset-bottom) + 7rem))' }}>
-        <img src="/school-attendance/logo.png" alt="" className="w-14 h-14 object-contain mx-auto mb-2 drop-shadow-lg" />
-        <div className="text-blue-200/80 text-xs font-bold">مدرسة علي سليمان الثانوية بنين</div>
-        <div className="w-10 h-[2px] mx-auto my-3 rounded-full" style={{ background: 'linear-gradient(90deg, transparent, #d4af37, transparent)' }} />
-        <div className="text-[10px] text-blue-200/40 font-bold">إدارة جنوب التعليمية — محافظة بورسعيد</div>
+      <footer className="relative text-center pt-8 px-4 overflow-hidden" style={{ background: 'linear-gradient(160deg,#0f2247,#0a1834)', paddingBottom: 'max(2.5rem, calc(env(safe-area-inset-bottom) + 7rem))' }}>
+        <div className="absolute inset-0 arabesque opacity-30 pointer-events-none" />
+        <img src="/school-attendance/logo.png" alt="" className="relative w-14 h-14 object-contain mx-auto mb-2 drop-shadow-lg" />
+        <div className="relative text-blue-200/80 text-xs font-bold">مدرسة علي سليمان الثانوية بنين</div>
+        <div className="relative w-10 h-[2px] mx-auto my-3 rounded-full" style={{ background: 'linear-gradient(90deg, transparent, #d4af37, transparent)' }} />
+        <div className="relative text-[10px] text-blue-200/40 font-bold">إدارة جنوب التعليمية — محافظة بورسعيد</div>
       </footer>
 
       {isAdmin && (
