@@ -166,7 +166,7 @@ function runOCR(canvas){
   cv.morphologyEx(rbw, vert, cv.MORPH_OPEN, vk);
   const rowProj = project(horiz, 1), colProj = project(vert, 0);
   const rowArr = Array.from(rowProj.data32S), colArr = Array.from(colProj.data32S);
-  const rowLines = clusterAbove(rowArr, 255*W*0.4, 3);
+  const rowLines = clusterAbove(rowArr, 255*W*0.4, 3).filter(y => y >= 8 && y <= H-8);
   const colLines = clusterAbove(colArr, 255*H*0.25, 3);
   rowProj.delete(); colProj.delete(); horiz.delete(); vert.delete(); hk.delete(); vk.delete();
   progress(0.6);
@@ -216,6 +216,9 @@ function runOCR(canvas){
     }
     rows.push(rowRes); conf.push(rowConf);
   }
+
+  // drop trailing fully-empty rows (summary rows)
+  while (rows.length && rows[rows.length-1].every(m=>m==='x')){ rows.pop(); conf.pop(); }
   progress(1);
   rect.delete(); rgray.delete(); rbw.delete();
   status('خلص القراءة — راجع النتيجة تحت.');
@@ -258,7 +261,7 @@ function classifyCell(cell){
   cv.findContours(cell, conts, hier, cv.RETR_CCOMP, cv.CHAIN_APPROX_SIMPLE);
   let holes = 0;
   for (let i=0;i<conts.size();i++){
-    const parent = hier.intPtr(0, i*4+3)[0];
+    const parent = hier.data32S[i*4+3];
     if (parent !== -1 && cv.contourArea(conts.get(i)) >= 4) holes++;
   }
   conts.delete(); hier.delete();
