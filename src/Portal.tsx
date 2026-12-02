@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { KeyRound, LogIn, LogOut, UserRound, Download, UserPlus, Copy, Check, ShieldCheck } from 'lucide-react'
 import { fetchStudentByCode, signIn, signOut, getSession, listClasses, addStudent, exportAll, type StudentInfo, type StaffSession, type DbClass } from './supabase'
@@ -63,12 +63,12 @@ function AdminPanel({ session }: { session: StaffSession }) {
   const [copied, setCopied] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  const loadClasses = async () => {
-    if (classes) return
-    const cs = await listClasses(session)
-    setClasses(cs)
-    if (cs.length && !cid) setCid(cs[0].id)
-  }
+  useEffect(() => {
+    listClasses(session).then(cs => {
+      setClasses(cs)
+      if (cs.length) setCid(prev => prev || cs[0].id)
+    }).catch(() => setMsg('مشكلة في تحميل الفصول'))
+  }, [session])
   const genCode = () => {
     const c = String(Math.floor(100000 + Math.random() * 900000))
     setCode(c)
@@ -97,7 +97,7 @@ function AdminPanel({ session }: { session: StaffSession }) {
   }
 
   return (
-    <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="space-y-4" onFocus={loadClasses}>
+    <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="space-y-4">
       <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4">
         <h3 className="font-black text-navy mb-3 flex items-center gap-2 text-sm">
           <UserPlus className="w-4 h-4 text-gold-deep" /> إضافة طالب

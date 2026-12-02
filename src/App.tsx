@@ -66,7 +66,7 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      <footer className="text-center pt-8 px-4" style={{ background: 'linear-gradient(160deg,#0f2247,#0a1834)', paddingBottom: 'max(2rem, calc(env(safe-area-inset-bottom) + 5.5rem))' }}>
+      <footer className="text-center pt-8 px-4" style={{ background: 'linear-gradient(160deg,#0f2247,#0a1834)', paddingBottom: 'max(2.5rem, calc(env(safe-area-inset-bottom) + 7rem))' }}>
         <img src="/school-attendance/logo.png" alt="" className="w-14 h-14 object-contain mx-auto mb-2 drop-shadow-lg" />
         <div className="text-blue-200/80 text-xs font-bold">مدرسة علي سليمان الثانوية بنين</div>
         <div className="w-10 h-[2px] mx-auto my-3 rounded-full" style={{ background: 'linear-gradient(90deg, transparent, #d4af37, transparent)' }} />
