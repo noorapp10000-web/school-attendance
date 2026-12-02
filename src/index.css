@@ -10,8 +10,8 @@
   --font-cairo: "Cairo", sans-serif;
 }
 
-html { font-family: var(--font-cairo); scroll-behavior: smooth; }
-body { background: var(--color-mist); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html { font-family: var(--font-cairo); scroll-behavior: smooth; overflow-x: clip; }
+body { background: var(--color-mist); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
 
 /* thin scrollbars inside tables */
 * { scrollbar-width: thin; scrollbar-color: #16305e44 transparent; }
