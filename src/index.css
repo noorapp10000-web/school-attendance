@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #16305e;
+  --color-navy-deep: #0f2247;
+  --color-navy-ink: #0a1834;
+  --color-gold: #d4af37;
+  --color-gold-deep: #b8941f;
+  --color-mist: #eef2f8;
+  --font-cairo: "Cairo", sans-serif;
+}
+
+html { font-family: var(--font-cairo); }
+body { background: var(--color-mist); }
+
+::selection { background: #d4af3755; }
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-10px) }
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0 }
+  100% { background-position: -200% 0 }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(224, 138, 0, .45) }
+  70% { box-shadow: 0 0 0 7px rgba(224, 138, 0, 0) }
+  100% { box-shadow: 0 0 0 0 rgba(224, 138, 0, 0) }
+}
+.animate-float-slow { animation: float-slow 5s ease-in-out infinite; }
+.mark-review { animation: pulse-ring 1.6s infinite; }
+
+.gold-text {
+  background: linear-gradient(120deg, #f3d97e, #d4af37 40%, #f7e8ae 60%, #b8941f);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+.card-glass {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(10px);
+}
