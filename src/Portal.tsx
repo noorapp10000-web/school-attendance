@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { KeyRound, LogIn, LogOut, UserRound, Download, UserPlus, Copy, Check, ShieldCheck, GraduationCap, Percent } from 'lucide-react'
 import { fetchStudentByCode, signIn, signOut, getSession, listClasses, addStudent, exportAll, type StudentInfo, type StaffSession, type DbClass } from './supabase'
 import { PERIODS, MARK_NAME, type Mark } from './data'
+import { ClassPicker } from './ClassPicker'
 
 const MARK_COLOR: Record<Mark, string> = { p: 'text-emerald-600', a: 'text-red-500', e: 'text-amber-600', s: 'text-violet-600', x: 'text-slate-300' }
 const MARK_TXT: Record<Mark, string> = { p: '✓', a: 'غ', e: 'إذن', s: 'ز', x: '—' }
@@ -155,9 +156,7 @@ function AdminPanel({ session }: { session: StaffSession }) {
           <UserPlus className="w-4 h-4 text-gold-deep" /> إضافة طالب
         </h3>
         <div className="space-y-2.5">
-          <select value={cid} onChange={e => setCid(e.target.value)} className="w-full font-bold text-sm border-2 border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-navy bg-white">
-            {(classes || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <ClassPicker classes={classes || []} value={cid} onChange={setCid} />
           <input value={name} onChange={e => setName(e.target.value)} placeholder="اسم الطالب" className="w-full font-bold text-sm border-2 border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-navy" />
           <div className="flex gap-2">
             <input value={code} onChange={e => setCode(e.target.value)} placeholder="كود الدخول" className="flex-1 font-bold text-sm border-2 border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-navy tracking-widest" />
