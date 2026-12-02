@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Camera, ImageUp, FileText, Lightbulb, Smartphone, ScrollText, BadgeCheck } from 'lucide-react'
-import { CLASSES, getDB, saveDB, dateStr, PERIODS, nextMark, type Mark } from './data'
+import { dateStr, PERIODS, nextMark, type Mark } from './data'
 import { MarkButton } from './MarkButton'
 import { readSheet } from './ocr'
-import { getSession, listClasses, listStudents, saveDay, type DbClass, type StaffSession } from './supabase'
+import { adminClasses, adminListStudents, adminSaveMarks, SessionExpired, type DbClass } from './supabase'
 import { ClassPicker } from './ClassPicker'
 
 const GUIDES = [
@@ -15,63 +15,8 @@ const GUIDES = [
 ]
 
 interface RosterEntry { id: string; name: string }
-interface PickClassFull { id: string; grade: number; section: number; name: string }
 
-export default function Scan() {
-  const session = getSession()
-  if (session) return <ScanDb session={session} />
-  return <ScanDemo />
-}
-
-function ScanDemo() {
-  const db = getDB()
-  return (
-    <ScanInner
-      classes={CLASSES}
-      counts={Object.fromEntries(CLASSES.map(c => [c.id, db.classes[c.id].length]))}
-      loadNames={async cid => db.classes[cid].map((n, i) => ({ id: String(i), name: n }))}
-      save={async (cid, _roster, rows) => {
-        const ds = dateStr()
-        db.records[ds] = db.records[ds] || {}
-        db.records[ds][cid] = rows.map(r => r.slice())
-        saveDB()
-      }}
-    />
-  )
-}
-
-function ScanDb({ session }: { session: StaffSession }) {
-  const [classes, setClasses] = useState<DbClass[]>([])
-  const [counts, setCounts] = useState<Record<string, number>>({})
-  const [err, setErr] = useState('')
-  useEffect(() => {
-    listClasses(session).then(setClasses).catch(e => setErr(e.message))
-  }, [session])
-  if (err) return <div className="bg-red-50 border border-red-200 text-red-600 text-sm font-bold rounded-xl p-4">{err}</div>
-  return (
-    <ScanInner
-      classes={classes}
-      counts={counts}
-      loadNames={async cid => {
-        const sts = await listStudents(session, cid)
-        setCounts(prev => ({ ...prev, [cid]: sts.length }))
-        return sts.map(s => ({ id: s.id, name: s.full_name }))
-      }}
-      save={async (_cid, roster, rows) => {
-        const rec: Record<string, Mark[]> = {}
-        roster.forEach((st, i) => { if (rows[i]) rec[st.id] = rows[i] })
-        await saveDay(session, dateStr(), rec)
-      }}
-    />
-  )
-}
-
-function ScanInner({ classes, counts, loadNames, save }: {
-  classes: PickClassFull[]
-  counts: Record<string, number>
-  loadNames: (cid: string) => Promise<RosterEntry[]>
-  save: (cid: string, roster: RosterEntry[], rows: Mark[][]) => Promise<void>
-}) {
+export default function Scan({ onExpired }: { onExpired: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const [camMsg, setCamMsg] = useState('')
@@ -79,10 +24,15 @@ function ScanInner({ classes, counts, loadNames, save }: {
   const [prog, setProg] = useState(0)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ rows: Mark[][]; confident: boolean[][]; crops: string[][]; warning?: string } | null>(null)
+  const [classes, setClasses] = useState<DbClass[]>([])
   const [cid, setCid] = useState('')
   const [roster, setRoster] = useState<RosterEntry[] | null>(null)
   const [rosterErr, setRosterErr] = useState('')
   const [toast, setToast] = useState('')
+
+  useEffect(() => {
+    adminClasses().then(cs => setClasses(cs)).catch(e => { if (e instanceof SessionExpired) onExpired() })
+  }, [onExpired])
 
   useEffect(() => {
     let cancelled = false
@@ -103,8 +53,12 @@ function ScanInner({ classes, counts, loadNames, save }: {
     setRosterErr('')
     setStatus('')
     try {
-      setRoster(await loadNames(id))
-    } catch (e) { setRosterErr('مشكلة في تحميل كشف الفصل: ' + (e as Error).message) }
+      const sts = await adminListStudents(id)
+      setRoster(sts.map(s => ({ id: s.id, name: s.name })))
+    } catch (e) {
+      if (e instanceof SessionExpired) { onExpired(); return }
+      setRosterErr('مشكلة في تحميل كشف الفصل: ' + (e as Error).message)
+    }
   }
 
   const process = async (source: HTMLCanvasElement | HTMLImageElement) => {
@@ -160,11 +114,17 @@ function ScanInner({ classes, counts, loadNames, save }: {
     if (!result || !roster) return
     setBusy(true)
     try {
-      await save(cid, roster, shown.map(r => r.slice()))
+      const ds = dateStr()
+      const marks: { student_id: string; day: string; period: number; status: Mark }[] = []
+      shown.forEach((row, i) => row.forEach((m, p) => {
+        if (m !== 'x' && roster[i]) marks.push({ student_id: roster[i].id, day: ds, period: p + 1, status: m })
+      }))
+      await adminSaveMarks(marks)
       setResult(null)
       setToast('تم اعتماد نتائج التصوير وحفظها ✓')
       setTimeout(() => setToast(''), 2500)
     } catch (e) {
+      if (e instanceof SessionExpired) { onExpired(); return }
       setStatus('الحفظ فشل: ' + (e as Error).message)
     }
     setBusy(false)
@@ -177,7 +137,7 @@ function ScanInner({ classes, counts, loadNames, save }: {
           <span className="w-1.5 h-5 rounded bg-gold inline-block" /> ١. اختر الفصل الأول
         </h2>
         <p className="text-[12px] font-bold text-slate-400 mb-3">القارئ هيطابق صفوف الكشف مع كشف الفصل بالترتيب الثابت، فالقراءة بتبقى أدق.</p>
-        <ClassPicker classes={classes} value={cid} onChange={pickClass} counts={counts} />
+        <ClassPicker classes={classes} value={cid} onChange={pickClass} counts={Object.fromEntries(classes.map(c => [c.id, c.student_count]))} />
         {rosterErr && <p className="text-[12px] font-bold text-red-500 mt-2">{rosterErr}</p>}
         {roster && (
           <p className="text-[12px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mt-3">
