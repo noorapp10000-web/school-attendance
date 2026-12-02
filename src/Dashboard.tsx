@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { UserCheck, UserX, DoorOpen, ShieldQuestion, School, Users, RefreshCw } from 'lucide-react'
+import { UserCheck, UserX, DoorOpen, ShieldQuestion, Users, RefreshCw } from 'lucide-react'
 import { CLASSES, getDB, dateStr, type Mark } from './data'
 import { getSession, listClasses, fetchDay, type StaffSession } from './supabase'
 
@@ -42,7 +42,7 @@ function DashboardDbInner({ session }: { session: StaffSession }) {
   const [rows, setRows] = useState<{ name: string; count: number; cp: number; ca: number; ce: number; cs: number; pct: number }[] | null>(null)
   const [err, setErr] = useState('')
   useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = dateStr()
     ;(async () => {
       try {
         const cs = await listClasses(session)
@@ -66,86 +66,41 @@ function DashboardDbInner({ session }: { session: StaffSession }) {
   const t = rows.reduce((a, r) => ({ p: a.p + r.cp, a: a.a + r.ca, e: a.e + r.ce, s: a.s + r.cs, n: a.n + r.count }), { p: 0, a: 0, e: 0, s: 0, n: 0 })
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
-        <Stat label="حاضر اليوم" value={t.p} color="#1e9e5a" delay={0} Icon={UserCheck} />
-        <Stat label="غائب اليوم" value={t.a} color="#d64040" delay={0.05} Icon={UserX} />
-        <Stat label="بإذن" value={t.e} color="#e08a00" delay={0.1} Icon={DoorOpen} />
-        <Stat label="تزويغ" value={t.s} color="#7c3aed" delay={0.15} Icon={ShieldQuestion} />
-        <Stat label="فصل" value={rows.length} color="#16305e" delay={0.2} Icon={School} />
-        <Stat label="طالب" value={t.n} color="#16305e" delay={0.25} Icon={Users} />
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+        <Stat label="إجمالي الطلاب" value={t.n} color="#16305e" delay={0} Icon={Users} />
+        <Stat label="حاضر اليوم" value={t.p} color="#1e9e5a" delay={0.05} Icon={UserCheck} />
+        <Stat label="غائب اليوم" value={t.a} color="#d64040" delay={0.1} Icon={UserX} />
+        <Stat label="بإذن" value={t.e} color="#e08a00" delay={0.15} Icon={DoorOpen} />
+        <Stat label="تزويغ" value={t.s} color="#7c3aed" delay={0.2} Icon={ShieldQuestion} />
       </div>
-      <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className={`${card} p-4 md:p-5`}>
-        <h2 className="font-black text-navy mb-3 flex items-center gap-2">
-          <span className="w-1.5 h-5 rounded bg-gold inline-block" /> ملخص الفصول اليوم
-          <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">مباشر من القاعدة</span>
-        </h2>
-        <ClassTable rows={rows} />
-      </motion.div>
+      <p className="text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" /> الأرقام مباشرة من قاعدة البيانات — تفصيل كل فصل في صفحة الفصول والتقارير
+      </p>
     </div>
   )
 }
 
-function ClassTable({ rows }: { rows: { name: string; count: number; cp: number; ca: number; ce: number; cs: number; pct: number }[] }) {
-  return (
-    <div className="overflow-x-auto rounded-xl border border-slate-100 overscroll-contain" dir="rtl">
-      <table className="w-full border-separate border-spacing-0 text-sm">
-        <thead>
-          <tr>
-            <th className="sticky right-0 z-10 bg-navy text-white text-[10px] md:text-xs font-bold py-2.5 px-2 text-right min-w-[104px]">الفصل</th>
-            {['الطلاب', 'حاضر', 'غائب', 'إذن', 'تزويغ', 'الحضور'].map(h => (
-              <th key={h} className="bg-navy text-white text-[10px] md:text-xs font-bold py-2.5 px-1 whitespace-nowrap">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <motion.tr key={r.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.05 + i * 0.02 }} className="hover:bg-slate-50">
-              <td className="sticky right-0 bg-white shadow-[-4px_0_8px_-4px_rgba(22,48,94,.15)] py-2 px-2 font-bold whitespace-nowrap text-[11px] md:text-[13px] border-t border-slate-100">{r.name}</td>
-              <td className="text-center border-t border-slate-100 text-[12px] md:text-sm">{r.count}</td>
-              <td className="text-center font-black text-emerald-600 border-t border-slate-100 text-[12px] md:text-sm">{r.cp}</td>
-              <td className="text-center font-black text-red-500 border-t border-slate-100 text-[12px] md:text-sm">{r.ca}</td>
-              <td className="text-center font-black text-amber-600 border-t border-slate-100 text-[12px] md:text-sm">{r.ce}</td>
-              <td className="text-center font-black text-violet-600 border-t border-slate-100 text-[12px] md:text-sm">{r.cs}</td>
-              <td className="text-center border-t border-slate-100"><span className="text-[10px] md:text-[11px] font-black bg-slate-100 text-navy rounded-full px-2 py-0.5">{r.pct}%</span></td>
-            </motion.tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
 
 function DashboardDemo() {
   const db = getDB()
   const rec = db.records[dateStr()] || {}
   let p = 0, a = 0, e = 0, s = 0, students = 0
-  const rows = CLASSES.map(c => {
+  CLASSES.forEach(c => {
     const names = db.classes[c.id]; students += names.length
-    let cp = 0, ca = 0, ce = 0, cs = 0
     ;(rec[c.id] || []).forEach(r => {
       const st = dayStatus(r)
-      if (st === 'p') cp++; else if (st === 'a') ca++; else if (st === 'e') ce++; else if (st === 's') cs++
+      if (st === 'p') p++; else if (st === 'a') a++; else if (st === 'e') e++; else if (st === 's') s++
     })
-    p += cp; a += ca; e += ce; s += cs
-    const done = cp + ca + ce + cs
-    return { c, count: names.length, cp, ca, ce, cs, pct: done ? Math.round(100 * cp / done) : 0 }
   })
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
-        <Stat label="حاضر اليوم" value={p} color="#1e9e5a" delay={0} Icon={UserCheck} />
-        <Stat label="غائب اليوم" value={a} color="#d64040" delay={0.05} Icon={UserX} />
-        <Stat label="بإذن" value={e} color="#e08a00" delay={0.1} Icon={DoorOpen} />
-        <Stat label="تزويغ" value={s} color="#7c3aed" delay={0.15} Icon={ShieldQuestion} />
-        <Stat label="فصل" value={CLASSES.length} color="#16305e" delay={0.2} Icon={School} />
-        <Stat label="طالب" value={students} color="#16305e" delay={0.25} Icon={Users} />
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+        <Stat label="إجمالي الطلاب" value={students} color="#16305e" delay={0} Icon={Users} />
+        <Stat label="حاضر اليوم" value={p} color="#1e9e5a" delay={0.05} Icon={UserCheck} />
+        <Stat label="غائب اليوم" value={a} color="#d64040" delay={0.1} Icon={UserX} />
+        <Stat label="بإذن" value={e} color="#e08a00" delay={0.15} Icon={DoorOpen} />
+        <Stat label="تزويغ" value={s} color="#7c3aed" delay={0.2} Icon={ShieldQuestion} />
       </div>
-      <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} className={`${card} p-4 md:p-5`}>
-        <h2 className="font-black text-navy mb-3 flex items-center gap-2">
-          <span className="w-1.5 h-5 rounded bg-gold inline-block" /> ملخص الفصول اليوم
-        </h2>
-        <ClassTable rows={rows.map(r => ({ name: r.c.name, count: r.count, cp: r.cp, ca: r.ca, ce: r.ce, cs: r.cs, pct: r.pct }))} />
-      </motion.div>
       <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }} className={`${card} p-4 md:p-5`}>
         <h2 className="font-black text-navy mb-2 flex items-center gap-2">
           <span className="w-1.5 h-5 rounded bg-gold inline-block" /> عن المنصة

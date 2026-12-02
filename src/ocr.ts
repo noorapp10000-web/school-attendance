@@ -91,7 +91,7 @@ function classifyCell(cell: any): { mark: Mark; confident: boolean } {
   return { mark: aspect >= 1.6 ? 'p' : 'a', confident: false }
 }
 
-export async function readSheet(source: HTMLCanvasElement | HTMLImageElement, onProgress: (p: number, msg: string) => void): Promise<ScanResult | { error: string }> {
+export async function readSheet(source: HTMLCanvasElement | HTMLImageElement, onProgress: (p: number, msg: string) => void, expectedRows?: number): Promise<ScanResult | { error: string }> {
   onProgress(0.05, 'بيجهز قارئ الصور...')
   const ok = await cvReady()
   if (!ok) return { error: 'قارئ الصور محمّلش — اتأكد من الإنترنت وحدّث الصفحة.' }
@@ -180,9 +180,34 @@ export async function readSheet(source: HTMLCanvasElement | HTMLImageElement, on
   while (colBounds.length < 7) colBounds.push(colBounds[colBounds.length - 1] || [0, 0])
   colBounds.length = 7
 
-  const nStudents = Math.max(5, rowLines.length - 2 - 3)
-  const rowBounds: [number, number][] = []
-  for (let i = 1; i < rowLines.length - 1 && rowBounds.length < nStudents; i++) rowBounds.push([rowLines[i], rowLines[i + 1]])
+  // كل فراغ بين خطين متتاليين مرشح يكون صف طالب
+  const rowGaps: [number, number][] = []
+  for (let i = 0; i < rowLines.length - 1; i++) rowGaps.push([rowLines[i], rowLines[i + 1]])
+
+  let rowBounds: [number, number][]
+  if (expectedRows && expectedRows > 0 && rowGaps.length > expectedRows) {
+    // عدد طلاب الفصل معروف مسبقًا: اختار الشباك اللي طوله = عدد الطلاب وأكثر واحد منتظم في ارتفاع الصفوف
+    let bestStart = 1, bestScore = Infinity
+    for (let s = 0; s + expectedRows <= rowGaps.length; s++) {
+      const hs = rowGaps.slice(s, s + expectedRows).map(([a, b]) => b - a)
+      const mean = hs.reduce((x, y) => x + y, 0) / hs.length
+      const score = hs.reduce((x, h) => x + Math.abs(h - mean), 0) / hs.length
+      if (score < bestScore - 0.5 || (Math.abs(score - bestScore) <= 0.5 && Math.abs(s - 1) < Math.abs(bestStart - 1))) {
+        bestScore = score; bestStart = s
+      }
+    }
+    rowBounds = rowGaps.slice(bestStart, bestStart + expectedRows)
+    if (bestStart !== 1 || rowGaps.length - bestStart - expectedRows > 2) {
+      warning = (warning ? warning + ' ' : '') + `القارئ ظبط الصفوف على عدد طلاب الفصل (${expectedRows}) — اتأكد إن أول وآخر اسم مطابقين للكشف.`
+    }
+  } else {
+    const nStudents = expectedRows && expectedRows > 0 ? Math.min(expectedRows, Math.max(0, rowGaps.length - 1)) : Math.max(5, rowLines.length - 2 - 3)
+    rowBounds = []
+    for (let i = 1; i < rowLines.length - 1 && rowBounds.length < nStudents; i++) rowBounds.push([rowLines[i], rowLines[i + 1]])
+    if (expectedRows && rowBounds.length !== expectedRows) {
+      warning = (warning ? warning + ' ' : '') + `القارئ لقى ${rowBounds.length} سطر بدل ${expectedRows} طالب — راجع العدد قبل الحفظ.`
+    }
+  }
 
   onProgress(0.7, `بيقرا ${rowBounds.length} طالب × 7 حصص...`)
   // صورة الكشف بعد التعديل عشان نقتطع منها صورة كل خانة للمراجعة
@@ -210,7 +235,7 @@ export async function readSheet(source: HTMLCanvasElement | HTMLImageElement, on
     }
     rows.push(rowRes); confident.push(rowConf); crops.push(rowCrops)
   }
-  while (rows.length && rows[rows.length - 1].every(m => m === 'x')) { rows.pop(); confident.pop(); crops.pop() }
+  if (!expectedRows) while (rows.length && rows[rows.length - 1].every(m => m === 'x')) { rows.pop(); confident.pop(); crops.pop() }
   rect.delete(); rgray.delete(); rbw.delete()
   onProgress(1, 'خلص القراءة')
   return { rows, confident, crops, warning }

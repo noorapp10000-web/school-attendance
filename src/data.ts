@@ -1,7 +1,7 @@
 // Data model: classes, random placeholder students, attendance records in localStorage
 
 export type Mark = 'p' | 'a' | 'e' | 's' | 'x' // حاضر / غائب / إذن / تزويغ / لم يسجل
-export interface ClassDef { id: string; name: string; size: number }
+export interface ClassDef { id: string; name: string; size: number; grade: number; section: number }
 
 export const PERIODS = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة']
 export const NP = 7
@@ -9,10 +9,15 @@ export const NP = 7
 // الصف الأول الثانوي ١/١ إلى ١/٥ — الصف الثاني الثانوي ٢/١ إلى ٢/٥
 const SIZES = [34, 29, 38, 26, 41, 31, 24, 36, 28, 33]
 const AR = ['١', '٢', '٣', '٤', '٥']
+// \u2066..\u2069: عزل LTR عشان رقم الفصل يظهر صف/فصل (١/٢) مش مقلوب في النص العربي
+const LRI = '\u2066', PDI = '\u2069'
+export const classNum = (grade: number, section: number) => `${LRI}${AR[grade - 1]}/${AR[section - 1]}${PDI}`
 export const CLASSES: ClassDef[] = [1, 2].flatMap(grade =>
-  AR.map((sec, i) => ({
+  AR.map((_sec, i) => ({
     id: `${grade}-${i + 1}`,
-    name: `${grade === 1 ? 'الأول' : 'الثاني'} الثانوي — ${AR[grade - 1]}/${sec}`,
+    grade,
+    section: i + 1,
+    name: `${grade === 1 ? 'الأول' : 'الثاني'} الثانوي: ${classNum(grade, i + 1)}`,
     size: SIZES[(grade - 1) * 5 + i],
   }))
 )

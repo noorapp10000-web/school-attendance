@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Download, RefreshCw } from 'lucide-react'
 import { CLASSES, getDB, type Mark } from './data'
 import { getSession, listClasses, fetchRange, type StaffSession, type DbClass } from './supabase'
+import { ClassPicker } from './ClassPicker'
 
 export default function Reports() {
   if (getSession()) return <ReportsDb />
@@ -57,11 +58,8 @@ function ReportsDbInner({ session }: { session: StaffSession }) {
         <span className="w-1.5 h-5 rounded bg-gold inline-block" /> تقرير الغياب — آخر ٣٠ يوم
         <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">مباشر من القاعدة</span>
       </h2>
-      <div className="flex flex-wrap gap-2 items-center mb-3">
-        <select value={cid} onChange={ev => setCid(ev.target.value)} aria-label="اختر الفصل"
-          className="flex-1 min-w-[150px] font-bold text-sm border-2 border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-navy bg-white">
-          {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+      <ClassPicker classes={classes} value={cid} onChange={setCid} />
+      <div className="flex flex-wrap gap-2 items-center my-3">
         <button onClick={exportCSV} disabled={!stats} className="flex items-center gap-1.5 font-black text-[13px] bg-navy text-white rounded-xl px-4 py-2.5 active:scale-95 transition shadow-sm disabled:opacity-50">
           <Download className="w-4 h-4" /> تصدير CSV
         </button>
@@ -135,11 +133,9 @@ function ReportsDemo() {
       <h2 className="font-black text-navy mb-3 flex items-center gap-2">
         <span className="w-1.5 h-5 rounded bg-gold inline-block" /> تقرير الغياب
       </h2>
-      <div className="flex flex-wrap gap-2 items-center mb-3">
-        <select value={cid} onChange={ev => setCid(ev.target.value)} aria-label="اختر الفصل"
-          className="flex-1 min-w-[150px] font-bold text-sm border-2 border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-navy bg-white">
-          {CLASSES.map(c => <option key={c.id} value={c.id}>{c.name} ({db.classes[c.id].length} طالب)</option>)}
-        </select>
+      <ClassPicker classes={CLASSES} value={cid} onChange={setCid}
+        counts={Object.fromEntries(CLASSES.map(c => [c.id, db.classes[c.id].length]))} />
+      <div className="flex flex-wrap gap-2 items-center my-3">
         <button onClick={exportCSV} className="flex items-center gap-1.5 font-black text-[13px] bg-navy text-white rounded-xl px-4 py-2.5 active:scale-95 transition shadow-sm">
           <Download className="w-4 h-4" /> تصدير CSV
         </button>

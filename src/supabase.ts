@@ -82,12 +82,12 @@ export async function signIn(email: string, password: string): Promise<StaffSess
 export function signOut() { setSession(null) }
 
 // ---------- staff data ----------
-export interface DbClass { id: string; name: string }
+export interface DbClass { id: string; name: string; grade: number; section: number }
 export interface DbStudent { id: string; class_id: string; full_name: string; code: string }
 
 export async function listClasses(s: StaffSession): Promise<DbClass[]> {
-  if (s.role === 'admin') return req('/rest/v1/classes?select=id,name&order=grade,section', {}, s.token)
-  return req(`/rest/v1/classes?id=eq.${s.classId}&select=id,name`, {}, s.token)
+  if (s.role === 'admin') return req('/rest/v1/classes?select=id,name,grade,section&order=grade,section', {}, s.token)
+  return req(`/rest/v1/classes?id=eq.${s.classId}&select=id,name,grade,section`, {}, s.token)
 }
 export async function listStudents(s: StaffSession, classId: string): Promise<DbStudent[]> {
   return req(`/rest/v1/students?class_id=eq.${classId}&active=eq.true&select=id,class_id,full_name,code&order=full_name`, {}, s.token)

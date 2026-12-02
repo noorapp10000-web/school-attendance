@@ -5,6 +5,7 @@ import { CLASSES, getDB, saveDB, dateStr, PERIODS, applyCycle, MARK_NAME, type M
 import { MarkButton } from './MarkButton'
 import { getSession } from './supabase'
 import ClassesDb from './ClassesDb'
+import { ClassPicker } from './ClassPicker'
 
 const LEGEND: Mark[] = ['p', 'a', 'e', 's', 'x']
 const LEGEND_COLOR: Record<Mark, string> = { p: 'bg-emerald-500', a: 'bg-red-500', e: 'bg-amber-500', s: 'bg-violet-500', x: 'bg-slate-300' }
@@ -53,16 +54,24 @@ function ClassesDemo() {
     <div className="space-y-4">
       <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-3 md:p-4">
         {/* controls */}
-        <div className="flex flex-wrap gap-2 items-center mb-3">
-          <select value={cid} onChange={ev => setCid(ev.target.value)} aria-label="اختر الفصل"
-            className="flex-1 min-w-[150px] font-bold text-sm border-2 border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-navy bg-white">
-            {CLASSES.map(c => <option key={c.id} value={c.id}>{c.name} ({db.classes[c.id].length} طالب)</option>)}
-          </select>
+        <ClassPicker classes={CLASSES} value={cid} onChange={setCid}
+          counts={Object.fromEntries(CLASSES.map(c => [c.id, db.classes[c.id].length]))} />
+        <div className="flex flex-wrap gap-2 items-center my-3">
           <label className="relative">
             <CalendarDays className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input type="date" value={ds} onChange={ev => setDs(ev.target.value)} aria-label="التاريخ"
               className="font-bold text-sm border-2 border-slate-200 rounded-xl pr-9 pl-3 py-2.5 outline-none focus:border-navy bg-white" />
           </label>
+        </div>
+
+        {/* عدد الطلاب + الحاضر في كل حصة */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1 -mx-1 px-1">
+          <span className="shrink-0 text-[11px] font-black bg-navy text-white rounded-full px-3 py-1.5">{names.length} طالب</span>
+          {PERIODS.map((p, i) => (
+            <span key={p} className="shrink-0 text-[11px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2.5 py-1.5">
+              {p}: {rows.reduce((n, r) => n + (r[i] === 'p' ? 1 : 0), 0)} حاضر
+            </span>
+          ))}
         </div>
 
         {/* mode switch */}
