@@ -48,6 +48,8 @@
     if (t.indexOf('سجل حضورك يوم بيوم') > -1) return 'days';
     if (t.indexOf('حساب المواظبة') > -1 && t.indexOf('حضور النهارده') > -1) return 'shome';
     if (t.indexOf('متابعة الحضور والغياب') > -1 && t.indexOf('إجمالي الطلاب') > -1) return 'ahome';
+    if (t.indexOf('كل الأيام') > -1) return 'shome';
+    if (t.indexOf('الفصول') > -1) return 'ahome';
     return '';
   }
 
