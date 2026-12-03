@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://noorapp10000-web.github.io/school-attendance/sitemap.xml
