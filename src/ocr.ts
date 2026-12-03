@@ -13,8 +13,21 @@ export interface ScanResult {
   warning?: string
 }
 
+const OPENCV_SRC = 'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.9.0-release.1/dist/opencv.js'
+const OPENCV_INTEGRITY = 'sha384-i0aokRC/FHyybXeYNiEdEj+j/sZBWuQjZLgZSjydZL+Wq7uQeNsmJ2Jv5XOjshzx'
+
 export function cvReady(): Promise<boolean> {
   return new Promise(res => {
+    // مكتبة قراءة الصور بتتحمّل أول مرة بس لما حد يستخدم التصوير — مش مع فتحة الموقع
+    if (!cv() && !document.querySelector('script[data-opencv]')) {
+      const s = document.createElement('script')
+      s.src = OPENCV_SRC
+      s.integrity = OPENCV_INTEGRITY
+      s.crossOrigin = 'anonymous'
+      s.async = true
+      s.dataset.opencv = '1'
+      document.head.appendChild(s)
+    }
     const t0 = Date.now()
     const poll = () => {
       const c = cv()

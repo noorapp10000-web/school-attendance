@@ -122,8 +122,6 @@ export default function App() {
         <div className="absolute inset-0 arabesque opacity-30 pointer-events-none" />
         <img src="/school-attendance/logo.png" alt="" className="relative w-14 h-14 object-contain mx-auto mb-2 drop-shadow-lg" />
         <div className="relative text-blue-200/80 text-xs font-bold">مدرسة علي سليمان الثانوية بنين</div>
-        <div className="relative w-10 h-[2px] mx-auto my-3 rounded-full" style={{ background: 'linear-gradient(90deg, transparent, #d4af37, transparent)' }} />
-        <div className="relative text-[10px] text-blue-200/40 font-bold">إدارة جنوب التعليمية — محافظة بورسعيد</div>
       </footer>
 
       {isAdmin && (
