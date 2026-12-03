@@ -37,18 +37,18 @@
   function pick() {
     var b = document.body;
     if (!b) return '';
-    var t = b.innerText || '';
+    var t = (b.innerText || '').replace(/\s+/g, '');
     if (!t) return '';
-    if (t.indexOf('بنفتح البوابة') > -1) return 'intro';
-    if (t.indexOf('شكل التطبيق') > -1) return (t.indexOf('نسخة احتياطية') > -1 || t.indexOf('الأجهزة المسجلة') > -1) ? 'aacct' : 'sacct';
-    if (t.indexOf('تقارير PDF') > -1 && t.indexOf('المدة') > -1) return 'pdf';
-    if (t.indexOf('تصدير CSV') > -1) return 'reports';
-    if (t.indexOf('تسجيل سريع بالحصة') > -1) return 'classes';
-    if (t.indexOf('كشف الطلاب') > -1) return 'students';
-    if (t.indexOf('سجل حضورك يوم بيوم') > -1) return 'days';
-    if (t.indexOf('حساب المواظبة') > -1 && t.indexOf('حضور النهارده') > -1) return 'shome';
-    if (t.indexOf('متابعة الحضور والغياب') > -1 && t.indexOf('إجمالي الطلاب') > -1) return 'ahome';
-    if (t.indexOf('كل الأيام') > -1) return 'shome';
+    if (t.indexOf('بنفتحالبوابة') > -1) return 'intro';
+    if (t.indexOf('شكلالتطبيق') > -1) return (t.indexOf('نسخةاحتياطية') > -1 || t.indexOf('الأجهزةالمسجلة') > -1) ? 'aacct' : 'sacct';
+    if (t.indexOf('تقاريرPDF') > -1 && t.indexOf('المدة') > -1) return 'pdf';
+    if (t.indexOf('تصديرCSV') > -1) return 'reports';
+    if (t.indexOf('تسجيلسريعبالحصة') > -1) return 'classes';
+    if (t.indexOf('كشفالطلاب') > -1) return 'students';
+    if (t.indexOf('سجلحضوركيومبيوم') > -1) return 'days';
+    if (t.indexOf('حسابالمواظبة') > -1 && t.indexOf('حضورالنهارده') > -1) return 'shome';
+    if (t.indexOf('متابعةالحضوروالغياب') > -1 && t.indexOf('إجماليالطلاب') > -1) return 'ahome';
+    if (t.indexOf('كلالأيام') > -1) return 'shome';
     if (t.indexOf('الفصول') > -1) return 'ahome';
     return '';
   }
