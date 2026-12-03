@@ -59,6 +59,7 @@ body { background: var(--color-mist); -webkit-font-smoothing: antialiased; text-
 .dark .bg-slate-50 { background-color: #1a2a47; }
 .dark .bg-slate-100 { background-color: #203254; }
 .dark .text-navy { color: #e8eefb; }
+.dark .stat-total-num { color: #8fb0f5 !important; }
 .dark .text-navy-deep { color: #e8eefb; }
 .dark .text-slate-300 { color: #5f7099; }
 .dark .text-slate-400 { color: #8fa0c0; }

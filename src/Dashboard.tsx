@@ -7,17 +7,17 @@ import { adminHome, SessionExpired, type Session } from './supabase'
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 
-function Stat({ label, value, color, bg, delay, Icon }: { label: string; value: number; color: string; bg: string; delay: number; Icon: typeof Users }) {
+function Stat({ label, value, color, bg, delay, Icon, className = '', valueClass = '' }: { label: string; value: number; color: string; bg: string; delay: number; Icon: typeof Users; className?: string; valueClass?: string }) {
   return (
     <motion.div
       initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay, type: 'spring', stiffness: 160, damping: 16 }}
-      className="stat-tile flex items-center gap-3"
+      className={`stat-tile flex items-center gap-3 ${className}`}
     >
       <span className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style={{ background: bg, color }}>
         <Icon className="w-5 h-5" strokeWidth={2.4} />
       </span>
       <span>
-        <span className="block text-[24px] leading-7 font-black" style={{ color }}>{value}</span>
+        <span className={`block text-[24px] leading-7 font-black ${valueClass}`} style={{ color }}>{value}</span>
         <span className="block text-[11px] font-bold text-slate-500">{label}</span>
       </span>
     </motion.div>
@@ -69,8 +69,8 @@ export default function Dashboard({ onExpired, session }: { onExpired: () => voi
       )}
       {stats && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-            <Stat label="إجمالي الطلاب" value={stats.total_students} color="#16305e" bg="#16305e14" delay={0} Icon={Users} />
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <Stat label="إجمالي الطلاب" value={stats.total_students} color="#16305e" bg="#16305e14" delay={0} Icon={Users} className="col-span-2 lg:col-span-1" valueClass="stat-total-num" />
             <Stat label="حاضر اليوم" value={stats.present} color="#1e9e5a" bg="#1e9e5a14" delay={0.05} Icon={UserCheck} />
             <Stat label="غائب اليوم" value={stats.absent} color="#d64040" bg="#d6404014" delay={0.1} Icon={UserX} />
             <Stat label="بإذن" value={stats.excused} color="#e08a00" bg="#e08a0014" delay={0.15} Icon={DoorOpen} />
