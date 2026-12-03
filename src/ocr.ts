@@ -187,13 +187,24 @@ export async function readSheet(source: HTMLCanvasElement | HTMLImageElement, on
   let rowBounds: [number, number][]
   if (expectedRows && expectedRows > 0 && rowGaps.length > expectedRows) {
     // عدد طلاب الفصل معروف مسبقًا: اختار الشباك اللي طوله = عدد الطلاب وأكثر واحد منتظم في ارتفاع الصفوف
-    let bestStart = 1, bestScore = Infinity
+    // anchor by name-column ink: the correct window has a student name in every band,
+    // then prefer the most regular row heights (no bias toward any start position)
+    const nx0 = colLines[nameIdx] + 4, nx1 = colLines[nameIdx + 1] - 2
+    const rdata = rbw.data
+    const bandInk = (a: number, b: number) => {
+      let sum = 0
+      for (let y = a + 2; y < b - 2; y++) for (let x = nx0; x < nx1; x++) sum += rdata[y * rbw.cols + x]
+      return sum / 255
+    }
+    let bestStart = 0, bestInked = -1, bestScore = Infinity
     for (let s = 0; s + expectedRows <= rowGaps.length; s++) {
       const hs = rowGaps.slice(s, s + expectedRows).map(([a, b]) => b - a)
       const mean = hs.reduce((x, y) => x + y, 0) / hs.length
       const score = hs.reduce((x, h) => x + Math.abs(h - mean), 0) / hs.length
-      if (score < bestScore - 0.5 || (Math.abs(score - bestScore) <= 0.5 && Math.abs(s - 1) < Math.abs(bestStart - 1))) {
-        bestScore = score; bestStart = s
+      let inked = 0
+      for (let i = 0; i < expectedRows; i++) if (bandInk(rowGaps[s + i][0], rowGaps[s + i][1]) > 120) inked++
+      if (inked > bestInked || (inked === bestInked && score < bestScore)) {
+        bestInked = inked; bestScore = score; bestStart = s
       }
     }
     rowBounds = rowGaps.slice(bestStart, bestStart + expectedRows)
