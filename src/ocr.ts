@@ -86,8 +86,11 @@ function classifyCell(cell: any): { mark: Mark; confident: boolean } {
   conts.delete(); hier.delete()
 
   if (hr > 0.6 && ratio > 0.14) return { mark: 'e', confident: false }
-  if (aspect > 2.0 && hr < 0.55) return { mark: 'p', confident: true }
-  if (holes >= 1 || aspect < 1.3) return { mark: 'a', confident: true }
+  if (aspect > 2.0 && hr < 0.5 && holes === 0) return { mark: 'p', confident: true }
+  if (holes >= 1 && aspect < 2.0) return { mark: 'a', confident: true }
+  if (holes >= 1) return { mark: 'a', confident: false }
+  if (aspect < 1.3 && hr < 0.9) return { mark: 'a', confident: true }
+  if (aspect < 1.3) return { mark: 'a', confident: false }
   return { mark: aspect >= 1.6 ? 'p' : 'a', confident: false }
 }
 
