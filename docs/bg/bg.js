@@ -53,17 +53,18 @@
 
   function apply() {
     var k = pick();
-    if (k === cur) return;
-    cur = k;
-    if (k === 'intro') {
+    var dark = document.documentElement.classList.contains('dark');
+    var eff = k === 'intro' ? 'intro' : (dark ? k : '');
+    if (eff === cur) return;
+    cur = eff;
+    if (eff === 'intro') {
       if (layer) layer.style.display = 'none';
       introStyle(true);
       return;
     }
     introStyle(false);
-    if (!k || !document.documentElement.classList.contains('dark')) {
+    if (!eff) {
       if (layer) layer.style.display = 'none';
-      if (!k) cur = '';
       return;
     }
     if (!layer) {
@@ -72,7 +73,7 @@
       document.documentElement.appendChild(layer);
     }
     layer.style.display = '';
-    layer.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;background:' + VEIL + ',url(' + B + IMGS[k] + ') center/cover no-repeat';
+    layer.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;background:' + VEIL + ',url(' + B + IMGS[eff] + ') center/cover no-repeat';
   }
 
   preload();
