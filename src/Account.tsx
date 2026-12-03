@@ -73,6 +73,7 @@ export default function Account({ session, onLogout, onExpired }: { session: Ses
 
   // admins
   const [admins, setAdmins] = useState<{ me: string; admins: AdminRow[] } | null>(null)
+  const [adminsDenied, setAdminsDenied] = useState(false)
   const [newAdminName, setNewAdminName] = useState('')
 
   const [msg, setMsg] = useState('')
@@ -87,7 +88,7 @@ export default function Account({ session, onLogout, onExpired }: { session: Ses
       setClasses(cs)
       if (cs.length) { setAddCid(cs[0].id); setMgCid(cs[0].id) }
     }).catch(e => { const m = guard(e); if (m !== 'x') setErr(m) })
-    adminListAdmins().then(setAdmins).catch(() => {})
+    adminListAdmins().then(setAdmins).catch(e => { if ((e as Error).message === 'forbidden') setAdminsDenied(true) })
   }, [])
 
   useEffect(() => {
@@ -245,6 +246,7 @@ export default function Account({ session, onLogout, onExpired }: { session: Ses
       </motion.div>
 
       {/* admins */}
+      {!adminsDenied && (
       <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.11 }} className={card}>
         <h3 className={h}><UserCog className="w-4 h-4 text-gold-deep" /> الأدمن</h3>
         <div className="space-y-1.5 mb-3">
@@ -264,6 +266,7 @@ export default function Account({ session, onLogout, onExpired }: { session: Ses
           <button onClick={createAdmin} disabled={busy} className="font-black text-xs bg-navy text-white rounded-xl px-4 disabled:opacity-50">إضافة أدمن</button>
         </div>
       </motion.div>
+      )}
 
       <SessionsCard />
 
