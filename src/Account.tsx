@@ -175,8 +175,8 @@ export default function Account({ session, onLogout, onExpired }: { session: Ses
     setBusy(false)
   }
 
-  const card = 'bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4'
-  const h = 'font-black text-navy mb-3 flex items-center gap-2 text-sm'
+  const card = 'card p-4'
+  const h = 'h-sec'
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">

@@ -45,8 +45,8 @@ export function SessionsCard() {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4">
-      <h3 className="font-black text-navy mb-3 flex items-center gap-2 text-sm">
+    <div className="card p-4">
+      <h3 className="h-sec">
         <Smartphone className="w-4 h-4 text-gold-deep" /> الأجهزة المسجلة
         <span className="text-[10px] font-bold text-slate-400">تقدر تدخل من أكتر من موبايل في نفس الوقت</span>
       </h3>

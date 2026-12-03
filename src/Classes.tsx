@@ -87,17 +87,20 @@ export default function Classes({ onExpired }: { onExpired: () => void }) {
 
   return (
     <div className="space-y-4">
-      <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-3 md:p-4">
+      <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="card p-3 md:p-4">
         {/* اليوم أول حاجة: الأدمن يقدر يبدّل ويعدّل أي يوم فات */}
         <div className="flex flex-wrap gap-2 items-center mb-3">
-          <label className="relative">
+          <button onClick={() => setDs(dateStr())} className={`chip ${ds === dateStr() ? 'on' : ''}`}>النهارده</button>
+          <button onClick={() => { const d = new Date(); d.setDate(d.getDate() - 1); setDs(d.toISOString().slice(0, 10)) }}
+            className={`chip ${ds !== dateStr() ? 'on' : ''}`}>إمبارح</button>
+          <label className="relative flex-1 min-w-[130px]">
             <CalendarDays className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input type="date" value={ds} onChange={ev => setDs(ev.target.value)} aria-label="التاريخ"
-              className="font-bold text-sm border-2 border-slate-200 rounded-xl pr-9 pl-3 py-2.5 outline-none focus:border-navy bg-white" />
+              className="input !pr-9 !py-2" />
           </label>
-          {ds === dateStr()
-            ? <span className="text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">النهارده</span>
-            : <button onClick={() => setDs(dateStr())} className="text-[11px] font-black text-navy bg-slate-100 rounded-full px-2.5 py-1">ارجع للنهارده</button>}
+          {ds !== dateStr() && (
+            <span className="text-[11px] font-black text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">بتعدّل يوم فات</span>
+          )}
         </div>
 
         <ClassPicker classes={classes} value={cid} onChange={setCid} counts={Object.fromEntries(classes.map(c => [c.id, c.student_count]))} />

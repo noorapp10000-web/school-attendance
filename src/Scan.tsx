@@ -130,12 +130,33 @@ export default function Scan({ onExpired }: { onExpired: () => void }) {
     setBusy(false)
   }
 
+  const step = result ? 3 : roster ? 2 : 1
+  const STEPS = ['اختيار الفصل', 'التصوير', 'المراجعة والحفظ']
+
   return (
     <div className="space-y-4">
-      <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4">
-        <h2 className="font-black text-navy mb-1 flex items-center gap-2">
-          <span className="w-1.5 h-5 rounded bg-gold inline-block" /> ١. اختر الفصل الأول
-        </h2>
+      {/* خطوات التصوير */}
+      <div className="card px-4 py-3 flex items-center">
+        {STEPS.map((t, i) => {
+          const n = i + 1
+          const done = step > n
+          const on = step === n
+          return (
+            <div key={t} className="flex items-center flex-1 last:flex-none">
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-black border-2 transition-all ${done ? 'bg-emerald-500 border-emerald-500 text-white' : on ? 'text-navy-deep border-gold' : 'text-slate-300 border-slate-200'}`}
+                  style={on ? { background: 'linear-gradient(135deg,#f3d97e,#d4af37)' } : undefined}>
+                  {done ? '✓' : n}
+                </span>
+                <span className={`text-[9px] font-black whitespace-nowrap ${on ? 'text-navy' : done ? 'text-emerald-600' : 'text-slate-300'}`}>{t}</span>
+              </div>
+              {n < 3 && <span className={`flex-1 h-[2px] mx-1.5 mb-4 rounded-full ${step > n ? 'bg-emerald-400' : 'bg-slate-200'}`} />}
+            </div>
+          )
+        })}
+      </div>
+      <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="card p-4">
+        <h2 className="h-sec">١. اختر الفصل الأول</h2>
         <p className="text-[12px] font-bold text-slate-400 mb-3">القارئ هيطابق صفوف الكشف مع كشف الفصل بالترتيب الثابت، فالقراءة بتبقى أدق.</p>
         <ClassPicker classes={classes} value={cid} onChange={pickClass} counts={Object.fromEntries(classes.map(c => [c.id, c.student_count]))} />
         {rosterErr && <p className="text-[12px] font-bold text-red-500 mt-2">{rosterErr}</p>}
@@ -149,10 +170,8 @@ export default function Scan({ onExpired }: { onExpired: () => void }) {
         )}
       </motion.div>
 
-      <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.06 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4">
-        <h2 className="font-black text-navy mb-3 flex items-center gap-2">
-          <span className="w-1.5 h-5 rounded bg-gold inline-block" /> ٢. صوّر كشف الغياب
-        </h2>
+      <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.06 }} className="card p-4">
+        <h2 className="h-sec">٢. صوّر كشف الغياب</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
           {GUIDES.map(({ Icon, t }) => (
             <div key={t} className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[12px] font-bold text-navy flex items-center gap-2">
@@ -193,10 +212,8 @@ export default function Scan({ onExpired }: { onExpired: () => void }) {
 
       <AnimatePresence>
         {result && (
-          <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-4">
-            <h2 className="font-black text-navy mb-1 flex items-center gap-2">
-              <span className="w-1.5 h-5 rounded bg-gold inline-block" /> مراجعة النتائج قبل الحفظ
-            </h2>
+          <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className="card p-4">
+            <h2 className="h-sec">مراجعة النتائج قبل الحفظ</h2>
             <p className="text-[12px] font-black text-slate-500 mb-3">{className} — {names.length} طالب</p>
             {result.warning && <div className="bg-amber-50 border border-amber-200 text-amber-800 text-[13px] font-bold rounded-xl p-3 mb-3">{result.warning}</div>}
             <div className="bg-amber-50 border border-amber-200 text-amber-800 text-[13px] font-bold rounded-xl p-3 mb-3">

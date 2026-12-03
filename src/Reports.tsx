@@ -40,10 +40,13 @@ export default function Reports({ onExpired }: { onExpired: () => void }) {
     a.click()
   }
 
+  const totalAbsent = rows.reduce((n, r) => n + r.absent_days, 0)
+  const avgPct = rows.length ? Math.round(rows.reduce((n, r) => n + r.pct, 0) / rows.length) : 0
+
   return (
-    <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(22,48,94,.08)] border border-slate-100 p-3 md:p-4">
-      <h2 className="font-black text-navy mb-3 flex items-center gap-2">
-        <span className="w-1.5 h-5 rounded bg-gold inline-block" /> تقرير الغياب — آخر ٣٠ يوم
+    <motion.div initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="card p-3 md:p-4">
+      <h2 className="h-sec">
+        تقرير الغياب — آخر ٣٠ يوم
         <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">مباشر من القاعدة</span>
       </h2>
       <ClassPicker classes={classes} value={cid} onChange={setCid} counts={Object.fromEntries(classes.map(c => [c.id, c.student_count]))} />
@@ -54,6 +57,22 @@ export default function Reports({ onExpired }: { onExpired: () => void }) {
       </div>
       {err && <div className="bg-red-50 border border-red-200 text-red-600 text-[13px] font-bold rounded-xl p-3">{err}</div>}
       {!stats && !err && <div className="flex items-center justify-center gap-2 py-10 text-slate-400"><RefreshCw className="w-4 h-4 animate-spin" /> <span className="text-sm font-bold">بيحمل...</span></div>}
+      {stats && rows.length > 0 && (
+        <div className="grid grid-cols-3 gap-2 mb-3">
+          <div className="stat-tile text-center !p-2.5">
+            <div className="text-[20px] font-black text-navy">{rows.length}</div>
+            <div className="text-[10px] font-bold text-slate-400">طالب</div>
+          </div>
+          <div className="stat-tile text-center !p-2.5">
+            <div className="text-[20px] font-black text-red-500">{totalAbsent}</div>
+            <div className="text-[10px] font-bold text-slate-400">يوم غياب</div>
+          </div>
+          <div className="stat-tile text-center !p-2.5">
+            <div className="text-[20px] font-black text-emerald-600">{avgPct}%</div>
+            <div className="text-[10px] font-bold text-slate-400">متوسط المواظبة</div>
+          </div>
+        </div>
+      )}
       {stats && (
         <div className="overflow-auto rounded-xl border border-slate-100 max-h-[58vh] overscroll-contain" dir="rtl">
           <table className="border-separate border-spacing-0 text-sm">
