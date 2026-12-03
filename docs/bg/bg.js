@@ -16,7 +16,7 @@
   };
   var ARCH = 'intro.webp';
   var VEIL = 'linear-gradient(180deg,rgba(8,20,45,.40) 0%,rgba(8,20,45,.50) 55%,rgba(8,20,45,.65) 100%)';
-  var VEIL_LIGHT = 'linear-gradient(180deg,rgba(250,251,255,.80) 0%,rgba(250,251,255,.72) 55%,rgba(250,251,255,.88) 100%)';
+  var VEIL_LIGHT = 'linear-gradient(180deg,rgba(250,251,255,.80) 0%,rgba(250,251,255,.72) 50%,rgba(250,251,255,.45) 100%)';
   var VEIL_INTRO = 'linear-gradient(180deg,rgba(8,20,45,.55) 0%,rgba(8,20,45,.35) 45%,rgba(8,20,45,.80) 100%)';
   var layer = null;
   var cur = '';
