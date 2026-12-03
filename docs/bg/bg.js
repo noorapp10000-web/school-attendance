@@ -16,6 +16,7 @@
   };
   var ARCH = 'intro.webp';
   var VEIL = 'linear-gradient(180deg,rgba(8,20,45,.40) 0%,rgba(8,20,45,.50) 55%,rgba(8,20,45,.65) 100%)';
+  var VEIL_LIGHT = 'linear-gradient(180deg,rgba(250,251,255,.80) 0%,rgba(250,251,255,.72) 55%,rgba(250,251,255,.88) 100%)';
   var VEIL_INTRO = 'linear-gradient(180deg,rgba(8,20,45,.55) 0%,rgba(8,20,45,.35) 45%,rgba(8,20,45,.80) 100%)';
   var layer = null;
   var cur = '';
@@ -56,9 +57,10 @@
   function apply() {
     var k = pick();
     var dark = document.documentElement.classList.contains('dark');
-    var eff = k === 'intro' ? 'intro' : (dark ? k : '');
-    if (eff === cur) return;
-    cur = eff;
+    var eff = k === 'intro' ? 'intro' : k;
+    var state = eff ? (dark ? 'd:' : 'l:') + eff : '';
+    if (state === cur) return;
+    cur = state;
     if (eff === 'intro') {
       if (layer) layer.style.display = 'none';
       introStyle(true);
@@ -81,7 +83,7 @@
       root.style.zIndex = '1';
     }
     layer.style.display = '';
-    layer.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;background:' + VEIL + ',url(' + B + IMGS[eff] + ') center/cover no-repeat';
+    layer.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;background:' + (dark ? VEIL : VEIL_LIGHT) + ',url(' + B + IMGS[eff] + ') center/cover no-repeat';
   }
 
   preload();
