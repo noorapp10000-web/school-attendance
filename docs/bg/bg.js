@@ -74,6 +74,12 @@
       layer.id = 'bg-layer';
       document.documentElement.appendChild(layer);
     }
+    var root = document.getElementById('root');
+    if (root && !root.__bgPromoted) {
+      root.__bgPromoted = 1;
+      if (getComputedStyle(root).position === 'static') root.style.position = 'relative';
+      root.style.zIndex = '1';
+    }
     layer.style.display = '';
     layer.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;background:' + VEIL + ',url(' + B + IMGS[eff] + ') center/cover no-repeat';
   }
